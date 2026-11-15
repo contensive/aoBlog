@@ -24,7 +24,8 @@
       "WebFetch(domain:api.github.com)",
       "Bash(dotnet tool list:*)",
       "Bash(dotnet-ildasm:*)",
-      "Bash(gh api:*)"
+      "Bash(gh api:*)",
+      "Bash(npm run build:*)"
     ]
   }
 }
