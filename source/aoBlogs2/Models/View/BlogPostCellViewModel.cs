@@ -98,12 +98,20 @@ namespace Contensive.Blog.Models.View {
                 result.headline = blogPost.name;
                 //
                 // -- verify link alias for this page
-                LinkAliasController.addLinkAlias(cp, blogPost.name, blogPost.id, "BlogPostCellViewModel.create()");
-                blogPost.blogpostpageid = cp.Doc.PageId;
-                blogPost.save(cp);
+                int currentPageId = cp.Doc.PageId;
+                if (currentPageId > 0) {
+                    LinkAliasController.addLinkAlias(cp, blogPost.name, blogPost.id, "BlogPostCellViewModel.create()");
+                    if (blogPost.blogpostpageid != currentPageId) {
+                        blogPost.blogpostpageid = currentPageId;
+                        blogPost.save(cp);
+                    }
+                } else {
+                    cp.Log.Warn($"BlogPostCellViewModel.create, cp.Doc.PageId is 0 for blogPost [{blogPost.id}] '{blogPost.name}', skipping link alias update");
+                }
                 //
                 string qs = LinkAliasController.getLinkAliasQueryString(cp, blogPost.id);
-                result.entryLink = cp.Content.GetPageLink(cp.Doc.PageId, qs);
+                int linkPageId = currentPageId > 0 ? currentPageId : blogPost.blogpostpageid;
+                result.entryLink = cp.Content.GetPageLink(linkPageId, qs);
                 result.editLinkHtml = entryEditLink ?? "";
                 //
                 // -- image
