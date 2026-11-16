@@ -59,6 +59,19 @@ namespace Contensive.Blog {
                         }
                         cs.Close();
                     }
+                    //
+                    // -- ensure RSS feed rule exists and update the feed
+                    if (blogId > 0 && postId > 0) {
+                        var blog = DbBaseModel.create<BlogModel>(cp, blogId);
+                        if (blog != null) {
+                            var rssFeed = RSSFeedModel.verifyFeed(cp, blog);
+                            if (rssFeed != null) {
+                                string postName = DbBaseModel.getRecordName<BlogEntryModel>(cp, postId);
+                                RSSFeedBlogRuleModel.ensureRssFeedRule(cp, rssFeed.id, postId, rssFeed.name, postName);
+                                RSSFeedModel.UpdateBlogFeed(cp);
+                            }
+                        }
+                    }
                 }
                 if (button == constants.buttonDelete) {
                     //

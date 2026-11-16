@@ -25,7 +25,9 @@
       "Bash(dotnet tool list:*)",
       "Bash(dotnet-ildasm:*)",
       "Bash(gh api:*)",
-      "Bash(npm run build:*)"
+      "Bash(npm run build:*)",
+      "Bash(git -C:*)",
+      "Bash(gh search code:*)"
     ]
   }
 }

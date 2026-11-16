@@ -47,6 +47,25 @@ namespace Contensive.Blog {
                         post.rssDescription = cp.Doc.GetText("rnPostRssDescription");
                         post.podcastMediaLink = cp.Doc.GetText("rnPostPodcastMediaLink");
                         post.save(cp);
+                        //
+                        // -- handle RSS feed inclusion checkbox
+                        if (blogId == 0) { blogId = post.blogId; }
+                        var blog = DbBaseModel.create<BlogModel>(cp, blogId);
+                        if (blog != null) {
+                            var rssFeed = RSSFeedModel.verifyFeed(cp, blog);
+                            if (rssFeed != null) {
+                                bool includeInRss = cp.Doc.GetBoolean("rnIncludeInRss");
+                                if (includeInRss) {
+                                    RSSFeedBlogRuleModel.ensureRssFeedRule(cp, rssFeed.id, post.id, rssFeed.name, post.name);
+                                } else {
+                                    var existingRules = RSSFeedBlogRuleModel.createList(cp, $"(RSSFeedID={rssFeed.id})and(BlogPostID={post.id})");
+                                    foreach (var rule in existingRules) {
+                                        RSSFeedBlogRuleModel.delete(cp, rule.id);
+                                    }
+                                }
+                                RSSFeedModel.UpdateBlogFeed(cp);
+                            }
+                        }
                     }
                 }
                 if (button == constants.buttonCancel || button == constants.buttonOK) {
@@ -97,10 +116,30 @@ namespace Contensive.Blog {
                     blogName = cp.Utils.EncodeText(dtBlog.Rows[0]["name"]);
                 }
                 //
+                // -- check if an RSS feed rule exists for this post
+                bool includeInRss = false;
+                int rssFeedId = 0;
+                string rssFeedName = "";
+                var blog = DbBaseModel.create<BlogModel>(cp, blogId);
+                if (blog != null) {
+                    var rssFeed = RSSFeedModel.verifyFeed(cp, blog);
+                    if (rssFeed != null) {
+                        rssFeedId = rssFeed.id;
+                        rssFeedName = rssFeed.name;
+                        var existingRules = RSSFeedBlogRuleModel.createList(cp, $"(RSSFeedID={rssFeed.id})and(BlogPostID={postId})");
+                        includeInRss = existingRules.Count > 0;
+                    }
+                }
+                //
                 var layoutBuilder = cp.AdminUI.CreateLayoutBuilderNameValue();
                 layoutBuilder.callbackAddonGuid = constants.guidAddonBlogPostRss;
                 //
                 // -- form fields
+                layoutBuilder.addRow();
+                layoutBuilder.rowName = "Include in RSS Feed";
+                layoutBuilder.rowValue = cp.Html5.CheckBox("rnIncludeInRss", includeInRss, "form-check-input");
+                layoutBuilder.rowHelp = "When checked, this post will be included in the blog's RSS feed.";
+                //
                 layoutBuilder.addRow();
                 layoutBuilder.rowName = "RSS Title";
                 layoutBuilder.rowValue = cp.Html5.InputText("rnPostRssTitle", 255, postRssTitle, "form-control");

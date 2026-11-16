@@ -1,13 +1,12 @@
-/* 260420-1058*/
 /*
-force blog nav background
+blog pagination link colors (extra specificity to override Bootstrap defaults)
 */
-.blogWrapper .page-link {
-    color: #0d6efd !important;
+.blogWrapper nav .pagination .page-link {
+    color: #0d6efd;
 }
-.blogWrapper .active>.page-link,
-.blogWrapper  .page-link.active {
-    color: white !important;
+.blogWrapper nav .pagination .active>.page-link,
+.blogWrapper nav .pagination .page-link.active {
+    color: white;
 }
 /*
 * warnings

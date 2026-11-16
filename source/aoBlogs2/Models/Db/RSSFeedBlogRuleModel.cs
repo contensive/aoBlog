@@ -102,7 +102,24 @@ namespace Contensive.Blog.Models {
         public object Clone() {
             return MemberwiseClone();
         }
-        // 
+        //
+        // ====================================================================================================
+        /// <summary>
+        /// Ensure an RSS feed rule exists linking the given post to the given feed.
+        /// If a rule already exists, this is a no-op. Otherwise a new rule is created.
+        /// </summary>
+        public static void ensureRssFeedRule(CPBaseClass cp, int rssFeedId, int blogPostId, string rssFeedName, string blogPostName) {
+            if (rssFeedId == 0 || blogPostId == 0) { return; }
+            var existing = createList(cp, $"(RSSFeedID={rssFeedId})and(BlogPostID={blogPostId})");
+            if (existing.Count > 0) { return; }
+            var rule = @add(cp);
+            if (rule == null) { return; }
+            rule.RSSFeedID = rssFeedId;
+            rule.BlogPostID = blogPostId;
+            rule.name = $"RSS Feed [{rssFeedName}], Blog Post [{blogPostName}]";
+            rule.save(cp);
+        }
+        //
         // ====================================================================================================
         /// <summary>
         /// Save a list of this model to the database, guid required, using the guid as a key for update/import, and ignoring the id.

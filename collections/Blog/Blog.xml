@@ -60,6 +60,7 @@ An admin portal puts day-to-day management in one place: create and edit posts, 
 		<JavascriptInHead></JavascriptInHead>
 		<javascriptForceHead>No</javascriptForceHead>
 		<JSHeadScriptSrc><![CDATA[/blogs/blogs.js]]></JSHeadScriptSrc>
+		<JsDefer>Yes</JsDefer>
 		<!-- deprecated --><JSBodyScriptSrc></JSBodyScriptSrc>
 		<!-- deprecated --><JavascriptBodyEnd></JavascriptBodyEnd>
 		<!-- deprecated --><JavascriptOnLoad></JavascriptOnLoad>
@@ -81,7 +82,7 @@ An admin portal puts day-to-day management in one place: create and edit posts, 
 		<RemoteAssetLink></RemoteAssetLink>
 		<Styles></Styles>
 		<styleslinkhref><![CDATA[/blogs/blogs.css]]></styleslinkhref>
-		<Scripting Language="VBScript" EntryPoint="" Timeout="5000"/>
+		<Scripting Language="" EntryPoint="" Timeout="5000"/>
 		<instanceSettingPrimaryContentId><![CDATA[Blogs]]></instanceSettingPrimaryContentId>
 	</Addon>
 	<Addon name="Blog Change Processing" guid="{A139DCC9-88C0-4EE4-8702-58EB669D6B7B}" type="Add-on">
@@ -122,7 +123,7 @@ An admin portal puts day-to-day management in one place: create and edit posts, 
 		<RemoteAssetLink></RemoteAssetLink>
 		<Styles></Styles>
 		<styleslinkhref></styleslinkhref>
-		<Scripting Language="VBScript" EntryPoint="" Timeout="5000"/>
+		<Scripting Language="" EntryPoint="" Timeout="5000"/>
 		<ProcessTriggers>
 			<ContentChange name="Blog Categories" guid="{111F2579-1148-4953-ACB3-0B4A770DA581}"/>
 			<ContentChange name="Blog Entries" guid="{524CFE8D-9CB3-4159-B1B0-683E62C38344}"/>
@@ -252,7 +253,7 @@ An admin portal puts day-to-day management in one place: create and edit posts, 
 		<RemoteAssetLink></RemoteAssetLink>
 		<Styles></Styles>
 		<styleslinkhref></styleslinkhref>
-		<Scripting Language="VBScript" EntryPoint="" Timeout="5000"/>
+		<Scripting Language="" EntryPoint="" Timeout="5000"/>
 	</Addon>
 	<Addon name="blogImagePlaceHandler" guid="{A7B8C9D0-1E2F-3A4B-5C6D-7E8F9A0B1C2D}" type="Add-on">
 		<Copy></Copy>
@@ -328,7 +329,7 @@ An admin portal puts day-to-day management in one place: create and edit posts, 
 		<RemoteAssetLink></RemoteAssetLink>
 		<Styles></Styles>
 		<styleslinkhref></styleslinkhref>
-		<Scripting Language="VBScript" EntryPoint="" Timeout="5000"/>
+		<Scripting Language="" EntryPoint="" Timeout="5000"/>
 	</Addon>
 	<Addon Name="Blog List" Guid="{9C74771D-B95B-4ABF-86F1-00F4D5219EFC}" Type="Add-on">
 		<DotNetClass><![CDATA[Contensive.Blog.BlogListAddon]]></DotNetClass>

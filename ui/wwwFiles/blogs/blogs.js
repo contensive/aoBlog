@@ -3,11 +3,9 @@
 //
 function blogInitEmailSubscribe() {
 	jQuery('#blogSidebarEmailSubscribe').click(function () {
-		cj.remote({
-			'method': 'blogSubscribeByEmailHandler',
-			'queryString': `email=${jQuery('#blogSubscribeEmail').val()}&blogid=${jQuery('#blogId').val()}`,
-			'callback': blogEmailSubscribeCallback
-		});
+		fetch(`/blogSubscribeByEmailHandler?email=${encodeURIComponent(jQuery('#blogSubscribeEmail').val())}&blogid=${encodeURIComponent(jQuery('#blogId').val())}`)
+			.then(function (r) { return r.text(); })
+			.then(blogEmailSubscribeCallback);
 		return false;
 	});
 }
@@ -51,15 +49,13 @@ function blogInitImageDragDrop() {
 			var remainingEl = document.querySelector('.blogRemainingImages [data-blog-image-id]');
 			if (remainingEl) {
 				var newImageId = remainingEl.getAttribute('data-blog-image-id');
-				cj.remote({
-					'method': 'blogImagePlaceHandler',
-					'queryString': `postId=${placement.postId}&imageId=${newImageId}&insertPosition=${placement.position}`,
-					'callback': function (response) {
+				fetch(`/blogImagePlaceHandler?postId=${encodeURIComponent(placement.postId)}&imageId=${encodeURIComponent(newImageId)}&insertPosition=${encodeURIComponent(placement.position)}`)
+					.then(function (r) { return r.text(); })
+					.then(function (response) {
 						if (response.substring(0, 2) === 'OK') {
 							window.location.reload();
 						}
-					}
-				});
+					});
 			}
 		} catch (e) { /* ignore parse errors */ }
 	}
@@ -100,10 +96,9 @@ function blogInitImageDragDrop() {
 			//
 			dz.innerHTML = '<span>Placing image...</span>';
 			//
-			cj.remote({
-				'method': 'blogImagePlaceHandler',
-				'queryString': `postId=${postId}&imageId=${imageId}&insertPosition=${insertPosition}`,
-				'callback': function (response) {
+			fetch(`/blogImagePlaceHandler?postId=${encodeURIComponent(postId)}&imageId=${encodeURIComponent(imageId)}&insertPosition=${encodeURIComponent(insertPosition)}`)
+				.then(function (r) { return r.text(); })
+				.then(function (response) {
 					if (response.substring(0, 2) === 'OK') {
 						window.location.reload();
 					} else {
@@ -112,8 +107,7 @@ function blogInitImageDragDrop() {
 							dz.innerHTML = '<span>+ New Image or Drag Image here</span>';
 						}, 3000);
 					}
-				}
-			});
+				});
 		});
 		//
 		// -- click to add a new image (same as the Add Image button at the bottom)

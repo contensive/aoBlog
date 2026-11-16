@@ -92,7 +92,7 @@ namespace Contensive.Blog.Models.View {
                         result.noResultsMessage = "There were no matches to your search";
                     } else {
                         result.hasResults = true;
-                        string searchResultsHtml = "<hr>";
+                        string searchResultsHtml = "";
                         foreach (var blogEntry in blogEntryList) {
                             if (blogEntry.authorMemberId == 0) {
                                 blogEntry.authorMemberId = cp.Utils.EncodeInteger(blogEntry.createdBy);
@@ -101,7 +101,6 @@ namespace Contensive.Blog.Models.View {
                             var postCellVm = BlogPostCellViewModel.create(cp, app, blogEntry, blogImageList, false, true, "");
                             postCellVm.hasSidebar = app.hasSidebar;
                             searchResultsHtml += cp.Mustache.Render(cp.Layout.GetLayout(constants.layoutGuidBlogPostCell, constants.layoutNameBlogPostCell, constants.layoutPathFilenameBlogPostCell), postCellVm);
-                            searchResultsHtml += "<hr>";
                         }
                         result.searchResultsHtml = searchResultsHtml;
                     }

@@ -163,6 +163,9 @@ pip-log.txt
 #Mr Developer
 .mr.developer.cfg
 
+# Collection zip files (build artifacts)
+collections/**/*.zip
+
 # Mac crap
 .DS_Store
 Server/.vs/aoBlogs2/v15/Server/sqlite3/storage.ide-wal

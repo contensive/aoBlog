@@ -23,6 +23,16 @@ Then read the specific pattern(s) that apply to the work you are doing. Key patt
 
 Do NOT implement Contensive features from memory — always fetch and read the current pattern documentation first.
 
+## GUIDs
+
+When a GUID is needed (collection XML, addon definitions, CDefs, etc.), always generate a real unique GUID using the command line rather than hand-typing one:
+
+```bash
+python3 -c "import uuid; print(f'{{{uuid.uuid4()}}}'.upper())"
+```
+
+Never use patterned or sequential GUIDs like `{A1B2C3D4-...}` — they risk collisions.
+
 ## Code Style
 
 - Prefer string interpolation over concatenation

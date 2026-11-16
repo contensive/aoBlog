@@ -11,13 +11,18 @@
     </head>
     <body>
         <section data-layout="Blog Search View">
+            <div class="aoBlogHeaderLink"><a href="{{backToRecentLink}}"><i class="fa-solid fa-arrow-left me-3"></i> Back to Recent Articles</a></div>
           <div class="mb-3">
+            <!--
               <h1 class="fw-bold mb-3 text-center">{{blogName}} Search</h1>
+            -->
             {{#hasSearchResults}}
                 <h4 class="aoBlogEntryCopy fw-normal text-center">{{{subcaption}}}</h4>
                 {{#hasResults}}
                     <div class="aoBlogSearchResultsCon">
-                        {{{searchResultsHtml}}}
+                        <div class="row">
+                            {{{searchResultsHtml}}}
+                        </div>
                     </div>
                 {{/hasResults}}
                 {{^hasResults}}
@@ -25,12 +30,14 @@
                 {{/hasResults}}
             {{/hasSearchResults}}
           </div>
+            <!--
             <div class="aoBlogSearchFormCon">
                 <div class="text-center">
                     <label for="keywordlist"class="form-label mb-3">Keyword(s):</label>
                     <output name="keywordlist" id="keywordlist" class="fst-italic fw-bold">{{{keywordListValue}}}</output>
                 </div>
             </div>
+            -->
             <input type="hidden" name="SourceFormID" value="{{sourceFormIdValue}}">
             <input type="hidden" name="FormID" value="{{formIdValue}}">
         </section>

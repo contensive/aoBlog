@@ -302,6 +302,13 @@ namespace Contensive.Addons.Blog {
                 //
                 post.save(cp);
                 //
+                // -- ensure RSS feed rule exists for new post
+                var rssFeed = RSSFeedModel.verifyFeed(cp, blog);
+                if (rssFeed != null) {
+                    RSSFeedBlogRuleModel.ensureRssFeedRule(cp, rssFeed.id, post.id, rssFeed.name, post.name);
+                    RSSFeedModel.UpdateBlogFeed(cp);
+                }
+                //
                 // -- capture undo (recordDeleted=true means undo will delete this newly created record)
                 McpUndoHelper.Capture(cp, Contensive.Blog.constants.cnBlogEntries, post.id, post.ccguid, ToolBlogPostCreate, new Dictionary<string, string>(), recordDeleted: true);
                 //
@@ -366,6 +373,17 @@ namespace Contensive.Addons.Blog {
                 }
                 //
                 post.save(cp);
+                //
+                // -- ensure RSS feed rule exists and update the feed
+                var blog = DbBaseModel.create<BlogModel>(cp, post.blogId);
+                if (blog != null) {
+                    var rssFeed = RSSFeedModel.verifyFeed(cp, blog);
+                    if (rssFeed != null) {
+                        RSSFeedBlogRuleModel.ensureRssFeedRule(cp, rssFeed.id, post.id, rssFeed.name, post.name);
+                        RSSFeedModel.UpdateBlogFeed(cp);
+                    }
+                }
+                //
                 return McpResponseHelper.Success(cp, new { postId = post.id, name = post.name }, "Blog post updated successfully.");
             } catch (Exception ex) {
                 cp.Site.ErrorReport(ex);
