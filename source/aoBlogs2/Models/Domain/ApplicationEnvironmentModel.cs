@@ -99,7 +99,7 @@ namespace Contensive.Blog.Models {
             get {
                 if (local_blogBaseLink is not null)
                     return local_blogBaseLink;
-                local_blogBaseLink = cp.Content.GetPageLink(cp.Doc.PageId);
+                local_blogBaseLink = (pageId > 0) ? cp.Content.GetPageLink(pageId) : "";
                 return local_blogBaseLink;
             }
         }
@@ -136,7 +136,7 @@ namespace Contensive.Blog.Models {
             get {
                 if (local_blogPageBaseLink is not null)
                     return local_blogPageBaseLink;
-                local_blogPageBaseLink = cp.Content.GetLinkAliasByPageID(cp.Doc.PageId, "", "");
+                local_blogPageBaseLink = (pageId > 0) ? cp.Content.GetLinkAliasByPageID(pageId, "", "") : "";
                 return local_blogPageBaseLink;
             }
         }
@@ -166,9 +166,10 @@ namespace Contensive.Blog.Models {
             get {
                 if (nextArticle is null)
                     return null;
-                // 
+                //
                 string qs = LinkAliasController.getLinkAliasQueryString(cp, nextArticle.id);
-                nextArticleLink_local = cp.Content.GetPageLink(cp.Doc.PageId, qs);
+                int linkPageId = (pageId > 0) ? pageId : nextArticle.blogpostpageid;
+                nextArticleLink_local = (linkPageId > 0) ? cp.Content.GetPageLink(linkPageId, qs) : "";
                 return nextArticleLink_local;
             }
         }
@@ -183,13 +184,39 @@ namespace Contensive.Blog.Models {
             }
         }
 
-        // 
+        //
         // ====================================================================================================
-        // 
+        /// <summary>
+        /// The page ID where this blog widget is rendered. When cp.Doc.PageId is 0
+        /// (e.g. during SetAddonList preview or remote method calls), falls back to
+        /// the current blog post's stored blogpostpageid so link alias methods
+        /// receive a valid page ID.
+        /// </summary>
+        public int pageId {
+            get {
+                if (_pageId.HasValue) { return _pageId.Value; }
+                int docPageId = cp.Doc.PageId;
+                if (docPageId > 0) {
+                    _pageId = docPageId;
+                    return docPageId;
+                }
+                // -- fallback: use the stored page ID from the current blog post
+                if (blogPost != null && blogPost.blogpostpageid > 0) {
+                    _pageId = blogPost.blogpostpageid;
+                    return blogPost.blogpostpageid;
+                }
+                _pageId = 0;
+                return 0;
+            }
+        }
+        private int? _pageId = null;
+        //
+        // ====================================================================================================
+        //
         public ApplicationEnvironmentModel(CPBaseClass cp, BlogModel blog, int blogEntryId) {
-            // 
+            //
             this.cp = cp;
-            // 
+            //
             local_blog = blog;
             _blogPostId = blogEntryId;
         }

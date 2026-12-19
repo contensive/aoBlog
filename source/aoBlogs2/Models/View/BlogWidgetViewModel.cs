@@ -269,6 +269,26 @@ namespace Contensive.Blog.Models {
                         if (app.blogPost is not null) {
                             return renderArticleView(cp, app, retryCommentPost);
                         }
+                        //
+                        // -- validate page number before rendering list view
+                        if (request.page > 0) {
+                            string criteria = $"(blogId={app.blog.id})";
+                            if (!cp.User.IsEditing()) {
+                                criteria += $"and(COALESCE(datePublished,dateAdded)<{cp.Db.EncodeSQLDate(DateTime.Now)})";
+                            }
+                            if (!request.categoryId.Equals(0)) {
+                                criteria += $"and(BlogCategoryID={request.categoryId})";
+                            }
+                            int recordCount = DbBaseModel.getCount<BlogEntryModel>(cp, criteria);
+                            int pageCount = (int)Math.Round(Math.Truncate(recordCount / (double)app.blog.postsToDisplay + 0.999d));
+                            if (request.page > pageCount) {
+                                // -- invalid page, redirect to page 1
+                                string redirectUrl = cp.Content.GetLinkAliasByPageID(app.pageId, "", "");
+                                cp.Response.Redirect(redirectUrl);
+                                return "";
+                            }
+                        }
+                        //
                         var listVm = BlogListViewModel.create(cp, app, request);
                         //
                         // -- append pagination suffix to layout caption
@@ -307,6 +327,8 @@ namespace Contensive.Blog.Models {
         private static List<ArchiveItemViewModel> getArchiveList(CPBaseClass cp, ApplicationEnvironmentModel app) {
             var archiveList = new List<ArchiveItemViewModel>();
             try {
+                int currentPageId = app.pageId;
+                if (currentPageId <= 0) { return archiveList; }
                 string sql = $@"
                     SELECT DISTINCT
                         Month(COALESCE(datePublished,dateAdded)) as ArchiveMonth,
@@ -320,7 +342,7 @@ namespace Contensive.Blog.Models {
                         Year(COALESCE(datePublished,dateAdded)) DESC,
                         Month(COALESCE(datePublished,dateAdded)) DESC";
                 using (DataTable dt = cp.Db.ExecuteQuery(sql)) {
-                    string blogPageUrl = cp.Content.GetLinkAliasByPageID(cp.Doc.PageId, "", app.blog.name);
+                    string blogPageUrl = cp.Content.GetLinkAliasByPageID(currentPageId, "", app.blog.name);
                     string qsBase = cp.Utils.ModifyQueryString("", constants.rnFormID, constants.FormBlogArchivedBlogs.ToString());
                     foreach (DataRow row in dt.Rows) {
                         int archiveMonth = cp.Utils.EncodeInteger(row["ArchiveMonth"]);
@@ -329,8 +351,8 @@ namespace Contensive.Blog.Models {
                         string linkAlias = $"{blogPageUrl}-archives-{archiveMonthName}-{archiveYear}";
                         string qs = cp.Utils.ModifyQueryString(qsBase, constants.RequestNameArchiveMonth, archiveMonth.ToString());
                         qs = cp.Utils.ModifyQueryString(qs, constants.RequestNameArchiveYear, archiveYear.ToString());
-                        cp.Site.AddLinkAlias(linkAlias, cp.Doc.PageId, qs);
-                        string archiveUrl = cp.Content.GetLinkAliasByPageID(cp.Doc.PageId, qs, linkAlias);
+                        cp.Site.AddLinkAlias(linkAlias, currentPageId, qs);
+                        string archiveUrl = cp.Content.GetLinkAliasByPageID(currentPageId, qs, linkAlias);
                         archiveList.Add(new ArchiveItemViewModel {
                             monthName = archiveMonthName,
                             year = archiveYear.ToString(),

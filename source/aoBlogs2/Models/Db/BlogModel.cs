@@ -142,11 +142,7 @@ namespace Contensive.Blog.Models {
                     blogEntry.rssDescription = _GenericController.getBriefCopy(cp, blogEntry.copy, 150);
                     blogEntry.save(cp);
                     //
-                    if (cp.Doc.PageId > 0) {
-                        LinkAliasController.addLinkAlias(cp, blogEntry.name, blogEntry.id, $"verifyBlog()");
-                    } else {
-                        cp.Log.Warn($"verifyBlog, cp.Doc.PageId is 0 for new blogEntry [{blogEntry.id}] '{blogEntry.name}', skipping link alias creation");
-                    }
+                    LinkAliasController.addLinkAlias(cp, cp.Doc.PageId, blogEntry.name, blogEntry.id, $"verifyBlog()");
                 }
                 // 
                 // Add this new default post to the new feed

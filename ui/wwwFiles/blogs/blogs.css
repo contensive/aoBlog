@@ -153,6 +153,7 @@ blog pagination link colors (extra specificity to override Bootstrap defaults)
 
 .blogWrapper .blogContentWrapper:has(.blogBriefCopy) {
 	max-height: 600px;
+	overflow: hidden;
 }
 .blogWrapper .blogArticleWrapper:has(.blogBriefCopy) {
 	overflow: hidden;

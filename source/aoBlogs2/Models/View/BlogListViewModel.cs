@@ -126,7 +126,7 @@ namespace Contensive.Blog.Models.View {
                 }
                 //
                 // -- pagination
-                result.paginationHtml = PaginationController.getRecordPagination(cp, blog.postsToDisplay, pageNumber, recordsOnThisPage, recordCount);
+                result.paginationHtml = PaginationController.getRecordPagination(cp, app.pageId, blog.postsToDisplay, pageNumber, recordsOnThisPage, recordCount);
                 //
                 // -- footer
                 if (user != null && user.isBlogEditor(cp, blog)) {

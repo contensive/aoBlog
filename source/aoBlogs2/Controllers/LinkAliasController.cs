@@ -11,12 +11,14 @@ namespace Contensive.Blog.Controllers {
         /// Add a blog entry to link alias
         /// </summary>
         /// <param name="cp"></param>
+        /// <param name="pageId">The page where the blog widget is rendered. If 0, the call is skipped.</param>
         /// <param name="blogPostname"></param>
         /// <param name="blogEntryId"></param>
         /// <param name="src"></param>
-        public static void addLinkAlias(CPBaseClass cp, string blogPostname, int blogEntryId, string src) {
+        public static void addLinkAlias(CPBaseClass cp, int pageId, string blogPostname, int blogEntryId, string src) {
+            if (pageId <= 0) { return; }
             string qs = getLinkAliasQueryString(cp, blogEntryId);
-            cp.Site.AddLinkAlias(blogPostname, cp.Doc.PageId, qs);
+            cp.Site.AddLinkAlias(blogPostname, pageId, qs);
         }
         // 
         /// <summary>

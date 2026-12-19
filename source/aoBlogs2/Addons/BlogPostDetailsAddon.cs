@@ -503,15 +503,8 @@ namespace Contensive.Blog {
             // -- build article URL using same pattern as StructuredDataController
             string qs = LinkAliasController.getLinkAliasQueryString(cp, blogPost.id);
             int pageId = blogPost.blogpostpageid;
-            if (pageId == 0) {
-                //
-                // -- fallback: try to find blog's page
-                var blog = DbBaseModel.create<BlogModel>(cp, blogPost.blogId);
-                if (blog != null) {
-                    // -- use current doc page as last resort
-                    pageId = cp.Doc.PageId;
-                }
-            }
+            if (pageId <= 0) { pageId = cp.Doc.PageId; }
+            if (pageId <= 0) { return ""; }
             string articleUrl = cp.Content.GetPageLink(pageId, qs);
             if (!articleUrl.StartsWith("http", StringComparison.OrdinalIgnoreCase)) {
                 articleUrl = $"https://{cp.Site.DomainPrimary}{articleUrl}";

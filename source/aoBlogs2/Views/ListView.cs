@@ -35,11 +35,12 @@ namespace Contensive.Blog.Views {
                 int recordCount = DbBaseModel.getCount<BlogEntryModel>(cp, criteria);
                 int pageCount = (int)Math.Round(Math.Truncate(recordCount / (double)blog.postsToDisplay + 0.999d));
                 int pageNumber = request.page;
-                if (pageNumber > pageCount) {
-                    pageNumber = pageCount;
-                }
-                if (pageNumber < 1) {
-                    pageNumber = 1;
+                //
+                // -- redirect to page 1 if invalid page requested
+                if (pageNumber > pageCount || pageNumber < 1) {
+                    string redirectUrl = cp.Content.GetLinkAliasByPageID(app.pageId, "", "");
+                    cp.Response.Redirect(redirectUrl);
+                    return "";
                 }
                 string pageOneOfTenMsg = "Page " + pageNumber + " of " + pageCount + "";
                 // 
@@ -96,7 +97,7 @@ namespace Contensive.Blog.Views {
                 }
                 // 
                 // -- pagination
-                result.Append(PaginationController.getRecordPagination(cp, blog.postsToDisplay, pageNumber, recordsOnThisPage, recordCount));
+                result.Append(PaginationController.getRecordPagination(cp, app.pageId, blog.postsToDisplay, pageNumber, recordsOnThisPage, recordCount));
                 // 
                 // Footer
                 result.Append("<div>&nbsp;</div>");
