@@ -70,7 +70,7 @@ namespace Contensive.Blog.Views {
                     // 
                     //
                     // -- check if a comment was just successfully posted
-                    string buttonValue = cp.Doc.GetText("button");
+                    string buttonValue = cp.Doc.GetTextUnsafe("button");
                     if (buttonValue == constants.FormButtonPostComment && !RetryCommentPost && cp.UserError.OK()) {
                         result += "<div class=\"aoBlogCommentCopy\">Thank you. Your comment has been received and will be reviewed.</div>";
                     } else {
@@ -136,10 +136,10 @@ namespace Contensive.Blog.Views {
                             hint = 150;
                             result += "<div>&nbsp;</div>";
                             result += "<div class=\"aoBlogCommentCopy\">Title</div>";
-                            result += "<div class=\"aoBlogCommentCopy\">" + _GenericController.getField(cp, constants.RequestNameCommentTitle, 1, 35, 35, cp.Doc.GetText(constants.RequestNameCommentTitle.ToString())) + "</div>";
+                            result += "<div class=\"aoBlogCommentCopy\">" + _GenericController.getField(cp, constants.RequestNameCommentTitle, 1, 35, 35, cp.Doc.GetTextSafe(constants.RequestNameCommentTitle.ToString())) + "</div>";
                             result += "<div>&nbsp;</div>";
                             result += "<div class=\"aoBlogCommentCopy\">Comment</div>";
-                            result += "<div class=\"aoBlogCommentCopy\">" + cp.Html5.InputTextArea(constants.RequestNameCommentCopy, 500, cp.Doc.GetText(constants.RequestNameCommentCopy)) + "</div>";
+                            result += "<div class=\"aoBlogCommentCopy\">" + cp.Html5.InputTextArea(constants.RequestNameCommentCopy, 500, cp.Doc.GetTextSafe(constants.RequestNameCommentCopy)) + "</div>";
                             //
                             hint = 180;
                             if (app.blog.recaptcha) {
@@ -214,8 +214,8 @@ namespace Contensive.Blog.Views {
                             // 
                             // Process recaptcha
                             // 
-                            string optionStr = "Challenge=" + cp.Doc.GetText("recaptcha_challenge_field");
-                            optionStr = optionStr + "&Response=" + cp.Doc.GetText("recaptcha_response_field");
+                            string optionStr = "Challenge=" + cp.Doc.GetTextSafe("recaptcha_challenge_field");
+                            optionStr = optionStr + "&Response=" + cp.Doc.GetTextSafe("recaptcha_response_field");
                             string captchaResponse = cp.Addon.Execute(constants.reCaptchaProcessGuid);
                             if (!string.IsNullOrEmpty(captchaResponse)) {
                                 cp.UserError.Add("The verification test was not successful. Please try again.");
@@ -228,14 +228,14 @@ namespace Contensive.Blog.Views {
                         if (cp.UserError.OK()) {
                             //
                             // -- spam detection: block entirely if spam patterns detected
-                            string commentTitle = cp.Doc.GetText(constants.RequestNameCommentTitle);
-                            Copy = cp.Doc.GetText(constants.RequestNameCommentCopy);
+                            string commentTitle = cp.Doc.GetTextSafe(constants.RequestNameCommentTitle);
+                            Copy = cp.Doc.GetTextSafe(constants.RequestNameCommentCopy);
                             if (Controllers.SpamDetector.isSpam(commentTitle, Copy)) {
                                 cp.UserError.Add(constants.spamBlockedMsg);
                             }
                         }
                         if (cp.UserError.OK()) {
-                            formKey = cp.Doc.GetText("formkey");
+                            formKey = cp.Doc.GetTextUnsafe("formkey");
                             if (!string.IsNullOrEmpty(Copy)) {
                                 var BlogCommentModelList = DbBaseModel.createList<BlogCommentModel>(cp, "(formkey=" + cp.Db.EncodeSQLText(formKey) + ")", "ID");
                                 if (BlogCommentModelList.Count != 0) {
@@ -245,7 +245,7 @@ namespace Contensive.Blog.Views {
                                     var BlogComment = DbBaseModel.addDefault<BlogCommentModel>(cp);
                                     BlogComment.blogId = blog.id;
                                     BlogComment.active = true;
-                                    BlogComment.name = cp.Doc.GetText(constants.RequestNameCommentTitle);
+                                    BlogComment.name = cp.Doc.GetTextSafe(constants.RequestNameCommentTitle);
                                     BlogComment.copyText = Copy;
                                     BlogComment.entryId = blogEntry.id;
                                     BlogComment.approved = (user != null && user.isBlogEditor(cp, blog)) | blog.autoApproveComments;

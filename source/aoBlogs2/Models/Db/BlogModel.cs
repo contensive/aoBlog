@@ -1,6 +1,5 @@
 ﻿using Contensive.Blog.Controllers;
 using Contensive.BaseClasses;
-using Contensive.DesignBlockBase.Models.Db;
 using Contensive.Models.Db;
 using System;
 using System.Runtime.CompilerServices;
@@ -147,12 +146,14 @@ namespace Contensive.Blog.Models {
                 // 
                 // Add this new default post to the new feed
                 // 
-                var RSSFeedBlogRules = RSSFeedBlogRuleModel.@add(cp);
-                if (RSSFeedBlogRules is not null) {
-                    RSSFeedBlogRules.RSSFeedID = rssFeed.id;
-                    RSSFeedBlogRules.BlogPostID = blogEntry.id;
-                    RSSFeedBlogRules.name = "RSS Feed [" + rssFeed.name + "], Blog Post [" + blogEntry.name + "]";
-                    RSSFeedBlogRules.save(cp);
+                if (rssFeed is not null) {
+                    var RSSFeedBlogRules = RSSFeedBlogRuleModel.@add(cp);
+                    if (RSSFeedBlogRules is not null) {
+                        RSSFeedBlogRules.RSSFeedID = rssFeed.id;
+                        RSSFeedBlogRules.BlogPostID = blogEntry.id;
+                        RSSFeedBlogRules.name = $"RSS Feed [{rssFeed.name}], Blog Post [{blogEntry.name}]";
+                        RSSFeedBlogRules.save(cp);
+                    }
                 }
                 // 
                 // Add this new Call to Action
@@ -172,8 +173,8 @@ namespace Contensive.Blog.Models {
                 // 
                 return Blog;
             } catch (Exception ex) {
-                cp.Site.ErrorReport(ex);
-                throw new ApplicationException("Exception creating default blog");
+                cp.Site.ErrorReport(ex, "BlogModel.verifyBlog");
+                throw;
             }
         }
     }

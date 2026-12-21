@@ -35,7 +35,7 @@ namespace Contensive.Blog {
             try {
                 //
                 // -- check for delete dialog action first (dialog submits without a button value)
-                string deleteAction = cp.Doc.GetText(constants.rnDeleteAction);
+                string deleteAction = cp.Doc.GetTextUnsafe(constants.rnDeleteAction);
                 if (!string.IsNullOrEmpty(deleteAction) && deleteAction == "confirm") {
                     int postId = cp.Doc.GetInteger(constants.rnBlogPostId);
                     if (postId == 0) { postId = cp.Doc.GetInteger("id"); }
@@ -49,7 +49,7 @@ namespace Contensive.Blog {
                 }
                 //
                 // -- check for email dialog action first (dialog submits without a button value)
-                string emailAction = cp.Doc.GetText(constants.rnEmailAction);
+                string emailAction = cp.Doc.GetTextUnsafe(constants.rnEmailAction);
                 if (!string.IsNullOrEmpty(emailAction)) {
                     int postId = cp.Doc.GetInteger(constants.rnBlogPostId);
                     if (postId == 0) { postId = cp.Doc.GetInteger("id"); }
@@ -72,7 +72,7 @@ namespace Contensive.Blog {
                     //
                     if (emailAction == "goto" && existingEmailId > 0) {
                         string adminEditUrl = $"{cp.Site.GetText("adminUrl", "/admin")}?cid={cp.Content.GetID(constants.cnGroupEmail)}&id={existingEmailId}&af=4";
-                        cp.Response.Redirect(adminEditUrl);
+                        cp.Response.Redirect(adminEditUrl, "navigating to admin edit form");
                         return;
                     }
                     if (emailAction == "create") {
@@ -123,14 +123,14 @@ namespace Contensive.Blog {
                             // -- redirect to admin edit form for the Group Email record
                             string adminEditUrl = $"{cp.Site.GetText("adminUrl", "/admin")}?cid={cp.Content.GetID(constants.cnGroupEmail)}&id={groupEmailId}&af=4";
                             cp.Log.Warn($"BlogPostDetailsAddon, Email Version created, redirecting to Group Email admin edit, emailId [{groupEmailId}]");
-                            cp.Response.Redirect(adminEditUrl);
+                            cp.Response.Redirect(adminEditUrl, "navigating to admin edit form");
                             return;
                         }
                     }
                     return;
                 }
                 //
-                string button = cp.Doc.GetText(constants.rnButton);
+                string button = cp.Doc.GetTextUnsafe(constants.rnButton);
                 if (string.IsNullOrEmpty(button)) { return; }
                 int postId2 = cp.Doc.GetInteger("id");
                 if (postId2 == 0) { postId2 = cp.Doc.GetInteger(constants.rnBlogPostId); }
@@ -205,9 +205,9 @@ namespace Contensive.Blog {
                         cp.Log.Warn($"BlogPostDetailsAddon, post not found, blogId [{blogId}], postId [{postId}], redirecting to BlogPostList");
                         return cp.AdminUI.RedirectToPortalFeature(constants.guidPortalShare, constants.guidPortalFeatureBlogPostList);
                     }
-                    postName = cp.Utils.EncodeText(dtPost.Rows[0]["name"]);
-                    postCopy = cp.Utils.EncodeText(dtPost.Rows[0]["copy"]);
-                    postGuid = cp.Utils.EncodeText(dtPost.Rows[0]["ccguid"]);
+                    postName = cp.Utils.EncodeTextUnsafe(dtPost.Rows[0]["name"]);
+                    postCopy = cp.Utils.EncodeTextUnsafe(dtPost.Rows[0]["copy"]);
+                    postGuid = cp.Utils.EncodeTextUnsafe(dtPost.Rows[0]["ccguid"]);
                     if (blogId == 0) { blogId = cp.Utils.EncodeInteger(dtPost.Rows[0]["blogId"]); }
                 }
                 //
@@ -218,7 +218,7 @@ namespace Contensive.Blog {
                         cp.Log.Warn($"BlogPostDetailsAddon, blog not found, blogId [{blogId}], redirecting to BlogList");
                         return cp.AdminUI.RedirectToPortalFeature(constants.guidPortalShare, constants.guidPortalFeatureBlogList);
                     }
-                    blogName = cp.Utils.EncodeText(dtBlog.Rows[0]["name"]);
+                    blogName = cp.Utils.EncodeTextUnsafe(dtBlog.Rows[0]["name"]);
                 }
                 //
                 var layoutBuilder = cp.AdminUI.CreateLayoutBuilderNameValue();
@@ -261,14 +261,14 @@ namespace Contensive.Blog {
                 layoutBuilder.addFormHidden(constants.rnBlogId, blogId);
                 //
                 // -- check if Delete button was just clicked (show confirmation dialog)
-                string button = cp.Doc.GetText(constants.rnButton);
+                string button = cp.Doc.GetTextUnsafe(constants.rnButton);
                 if ((button ?? "") == constants.buttonDelete) {
                     string dialogHtml = buildDeleteConfirmDialog(cp, postName);
                     layoutBuilder.htmlAfterBody += dialogHtml;
                 }
                 //
                 // -- check if Email Version button was just clicked (no action yet means show dialog)
-                string emailAction = cp.Doc.GetText(constants.rnEmailAction);
+                string emailAction = cp.Doc.GetTextUnsafe(constants.rnEmailAction);
                 bool showEmailDialog = (button == constants.buttonEmailVersion && string.IsNullOrEmpty(emailAction));
                 cp.Log.Warn($"BlogPostDetailsAddon.getForm, button=[{button}], emailAction=[{emailAction}], showEmailDialog=[{showEmailDialog}], buttonEmailVersion=[{constants.buttonEmailVersion}], match=[{button == constants.buttonEmailVersion}]");
                 if (showEmailDialog) {
@@ -554,7 +554,7 @@ namespace Contensive.Blog {
             if (authorMemberId > 0) {
                 using (DataTable dtAuthor = cp.Db.ExecuteQuery($"select email from ccMembers where id={authorMemberId}")) {
                     if (dtAuthor?.Rows != null && dtAuthor.Rows.Count > 0) {
-                        fromAddress = cp.Utils.EncodeText(dtAuthor.Rows[0]["email"]);
+                        fromAddress = cp.Utils.EncodeTextUnsafe(dtAuthor.Rows[0]["email"]);
                     }
                 }
             }
@@ -568,7 +568,7 @@ namespace Contensive.Blog {
                 if (ownerMemberId > 0) {
                     using (DataTable dtOwner = cp.Db.ExecuteQuery($"select email from ccMembers where id={ownerMemberId}")) {
                         if (dtOwner?.Rows != null && dtOwner.Rows.Count > 0) {
-                            fromAddress = cp.Utils.EncodeText(dtOwner.Rows[0]["email"]);
+                            fromAddress = cp.Utils.EncodeTextUnsafe(dtOwner.Rows[0]["email"]);
                         }
                     }
                 }

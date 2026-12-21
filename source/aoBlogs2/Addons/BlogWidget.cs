@@ -34,7 +34,7 @@ namespace Contensive.Blog {
         //
         public BlogBodyRequestModel(CPBaseClass cp) {
             srcViewId = cp.Doc.GetInteger(constants.rnFormID);
-            instanceGuid = cp.Doc.GetText("instanceId");
+            instanceGuid = cp.Doc.GetTextUnsafe("instanceId");
             if (string.IsNullOrWhiteSpace(instanceGuid)) {
                 instanceGuid = $"BlogWithoutinstanceId-PageId-{cp.Doc.PageId}";
             }

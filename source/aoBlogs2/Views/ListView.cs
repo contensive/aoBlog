@@ -39,7 +39,7 @@ namespace Contensive.Blog.Views {
                 // -- redirect to page 1 if invalid page requested
                 if (pageNumber > pageCount || pageNumber < 1) {
                     string redirectUrl = cp.Content.GetLinkAliasByPageID(app.pageId, "", "");
-                    cp.Response.Redirect(redirectUrl);
+                    cp.Response.Redirect(redirectUrl, "navigating to blog entry");
                     return "";
                 }
                 string pageOneOfTenMsg = "Page " + pageNumber + " of " + pageCount + "";

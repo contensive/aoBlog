@@ -201,7 +201,7 @@ namespace Contensive.Blog.Models {
                     // -- search
                     if (blog.allowSearch) {
                         result.allowSearch = true;
-                        result.searchKeywordValue = cp.Doc.GetText("keywordList");
+                        result.searchKeywordValue = cp.Doc.GetTextSafe("keywordList");
                     }
                     //
                     // -- archive list
@@ -284,7 +284,7 @@ namespace Contensive.Blog.Models {
                             if (request.page > pageCount) {
                                 // -- invalid page, redirect to page 1
                                 string redirectUrl = cp.Content.GetLinkAliasByPageID(app.pageId, "", "");
-                                cp.Response.Redirect(redirectUrl);
+                                cp.Response.Redirect(redirectUrl, "invalid page number, redirecting to page 1");
                                 return "";
                             }
                         }

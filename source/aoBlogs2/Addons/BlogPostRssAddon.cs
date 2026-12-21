@@ -28,7 +28,7 @@ namespace Contensive.Blog {
         //
         internal static void processForm(CPBaseClass cp) {
             try {
-                string button = cp.Doc.GetText(constants.rnButton);
+                string button = cp.Doc.GetTextUnsafe(constants.rnButton);
                 if (string.IsNullOrEmpty(button)) { return; }
                 int postId = cp.Doc.GetInteger("id");
                 if (postId == 0) { postId = cp.Doc.GetInteger(constants.rnBlogPostId); }
@@ -43,9 +43,9 @@ namespace Contensive.Blog {
                     // -- save
                     var post = DbBaseModel.create<BlogEntryModel>(cp, postId);
                     if (post != null) {
-                        post.rssTitle = cp.Doc.GetText("rnPostRssTitle");
-                        post.rssDescription = cp.Doc.GetText("rnPostRssDescription");
-                        post.podcastMediaLink = cp.Doc.GetText("rnPostPodcastMediaLink");
+                        post.rssTitle = cp.Doc.GetTextUnsafe("rnPostRssTitle");
+                        post.rssDescription = cp.Doc.GetTextUnsafe("rnPostRssDescription");
+                        post.podcastMediaLink = cp.Doc.GetTextUnsafe("rnPostPodcastMediaLink");
                         post.save(cp);
                         //
                         // -- handle RSS feed inclusion checkbox
@@ -99,10 +99,10 @@ namespace Contensive.Blog {
                         cp.Log.Warn($"BlogPostRssAddon, post not found, blogId [{blogId}], postId [{postId}], redirecting to BlogPostList");
                         return cp.AdminUI.RedirectToPortalFeature(constants.guidPortalShare, constants.guidPortalFeatureBlogPostList);
                     }
-                    postName = cp.Utils.EncodeText(dtPost.Rows[0]["name"]);
-                    postRssTitle = cp.Utils.EncodeText(dtPost.Rows[0]["rssTitle"]);
-                    postRssDescription = cp.Utils.EncodeText(dtPost.Rows[0]["rssDescription"]);
-                    postPodcastMediaLink = cp.Utils.EncodeText(dtPost.Rows[0]["podcastMediaLink"]);
+                    postName = cp.Utils.EncodeTextUnsafe(dtPost.Rows[0]["name"]);
+                    postRssTitle = cp.Utils.EncodeTextUnsafe(dtPost.Rows[0]["rssTitle"]);
+                    postRssDescription = cp.Utils.EncodeTextUnsafe(dtPost.Rows[0]["rssDescription"]);
+                    postPodcastMediaLink = cp.Utils.EncodeTextUnsafe(dtPost.Rows[0]["podcastMediaLink"]);
                     if (blogId == 0) { blogId = cp.Utils.EncodeInteger(dtPost.Rows[0]["blogId"]); }
                 }
                 //
@@ -113,7 +113,7 @@ namespace Contensive.Blog {
                         cp.Log.Warn($"BlogPostRssAddon, blog not found, blogId [{blogId}], redirecting to BlogList");
                         return cp.AdminUI.RedirectToPortalFeature(constants.guidPortalShare, constants.guidPortalFeatureBlogList);
                     }
-                    blogName = cp.Utils.EncodeText(dtBlog.Rows[0]["name"]);
+                    blogName = cp.Utils.EncodeTextUnsafe(dtBlog.Rows[0]["name"]);
                 }
                 //
                 // -- check if an RSS feed rule exists for this post

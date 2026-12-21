@@ -25,7 +25,7 @@ namespace Contensive.Blog.Models.View {
         public string instanceGuid {
             get {
                 string instanceGuidRet = default;
-                instanceGuidRet = cp.Doc.GetText("instanceId");
+                instanceGuidRet = cp.Doc.GetTextUnsafe("instanceId");
                 if (string.IsNullOrWhiteSpace(instanceGuidRet))
                     instanceGuidRet = "BlogWithoutinstanceId-PageId-" + cp.Doc.PageId;
                 return instanceGuidRet;
@@ -50,7 +50,7 @@ namespace Contensive.Blog.Models.View {
         public int categoryId {
             get {
                 if (_categoryId is null) {
-                    if (!string.IsNullOrEmpty(cp.Doc.GetText(constants.RequestNameBlogCategoryIDSet))) {
+                    if (!string.IsNullOrEmpty(cp.Doc.GetTextUnsafe(constants.RequestNameBlogCategoryIDSet))) {
                         _categoryId = cp.Doc.GetInteger(constants.RequestNameBlogCategoryIDSet);
                     }
                     else {
@@ -82,7 +82,7 @@ namespace Contensive.Blog.Models.View {
         public string ButtonValue {
             get {
                 if (_ButtonValue is null) {
-                    _ButtonValue = cp.Doc.GetText("button");
+                    _ButtonValue = cp.Doc.GetTextUnsafe("button");
                 }
                 return Convert.ToString(_ButtonValue);
             }
@@ -119,7 +119,7 @@ namespace Contensive.Blog.Models.View {
         public string KeywordList {
             get {
                 if (_KeywordList is null) {
-                    _KeywordList = cp.Doc.GetText(constants.RequestNameKeywordList);
+                    _KeywordList = cp.Doc.GetTextSafe(constants.RequestNameKeywordList);
                 }
                 return Convert.ToString(_KeywordList);
             }
@@ -131,7 +131,7 @@ namespace Contensive.Blog.Models.View {
         public string DateSearchText {
             get {
                 if (_DateSearchText is null) {
-                    _DateSearchText = cp.Doc.GetText(constants.RequestNameDateSearch);
+                    _DateSearchText = cp.Doc.GetTextSafe(constants.RequestNameDateSearch);
                 }
                 return Convert.ToString(_DateSearchText);
             }
@@ -179,7 +179,7 @@ namespace Contensive.Blog.Models.View {
         public string BlogEntryName {
             get {
                 if (_BlogEntryName is null) {
-                    _BlogEntryName = cp.Doc.GetText(constants.RequestNameBlogEntryName);
+                    _BlogEntryName = cp.Doc.GetTextSafe(constants.RequestNameBlogEntryName);
                 }
                 return Convert.ToString(_BlogEntryName);
             }
@@ -191,7 +191,7 @@ namespace Contensive.Blog.Models.View {
         public string BlogEntryCopy {
             get {
                 if (_BlogEntryCopy is null) {
-                    _BlogEntryCopy = cp.Doc.GetText(constants.RequestNameBlogEntryCopy);
+                    _BlogEntryCopy = cp.Doc.GetTextUnsafe(constants.RequestNameBlogEntryCopy);
                 }
                 return Convert.ToString(_BlogEntryCopy);
             }
@@ -203,7 +203,7 @@ namespace Contensive.Blog.Models.View {
         public string BlogEntryTagList {
             get {
                 if (_BlogEntryTagList is null) {
-                    _BlogEntryTagList = cp.Doc.GetText(constants.RequestNameBlogEntryTagList);
+                    _BlogEntryTagList = cp.Doc.GetTextSafe(constants.RequestNameBlogEntryTagList);
                 }
                 return Convert.ToString(_BlogEntryTagList);
             }

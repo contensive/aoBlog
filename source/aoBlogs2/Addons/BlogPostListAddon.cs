@@ -1,5 +1,6 @@
 
 using Contensive.BaseClasses;
+using Contensive.BaseClasses.LayoutBuilder;
 using System;
 using System.Data;
 
@@ -26,7 +27,7 @@ namespace Contensive.Blog {
         //
         internal static void processForm(CPBaseClass cp) {
             try {
-                string button = cp.Doc.GetText(constants.rnButton);
+                string button = cp.Doc.GetTextUnsafe(constants.rnButton);
                 if (string.IsNullOrEmpty(button)) { return; }
                 int blogId = cp.Doc.GetInteger(constants.rnBlogId);
                 switch (button) {
@@ -62,51 +63,60 @@ namespace Contensive.Blog {
                         cp.Log.Warn($"BlogPostListAddon, blog not found, blogId [{blogId}], showing error message");
                         return "The blog is not valid.";
                     }
-                    blogName = cp.Utils.EncodeText(dtBlog.Rows[0]["name"]);
+                    blogName = cp.Utils.EncodeTextUnsafe(dtBlog.Rows[0]["name"]);
                 }
                 //
                 var layoutBuilder = cp.AdminUI.CreateLayoutBuilderList(constants.guidAddonBlogPostList);
                 //
                 // -- columns
-                layoutBuilder.columnCaption = "Row";
-                layoutBuilder.columnCaptionClass = "afwWidth20px afwTextAlignCenter";
-                layoutBuilder.columnCellClass = "afwTextAlignCenter";
-                layoutBuilder.columnDownloadable = false;
-                //
-                layoutBuilder.addColumn();
-                layoutBuilder.columnName = "id";
-                layoutBuilder.columnCaption = "ID";
-                layoutBuilder.columnCaptionClass = "afwWidth20px afwTextAlignCenter";
-                layoutBuilder.columnCellClass = "afwTextAlignCenter";
-                layoutBuilder.columnSortable = true;
-                //
-                layoutBuilder.addColumn();
-                layoutBuilder.columnName = "name";
-                layoutBuilder.columnCaption = "Name";
-                layoutBuilder.columnCaptionClass = "afwTextAlignLeft";
-                layoutBuilder.columnCellClass = "afwTextAlignLeft";
-                layoutBuilder.columnSortable = true;
-                //
-                layoutBuilder.addColumn();
-                layoutBuilder.columnName = "dateAdded";
-                layoutBuilder.columnCaption = "Date Added";
-                layoutBuilder.columnCaptionClass = "afwWidth200px afwTextAlignCenter";
-                layoutBuilder.columnCellClass = "afwTextAlignCenter";
-                layoutBuilder.columnSortable = true;
-                //
-                layoutBuilder.addColumn();
-                layoutBuilder.columnName = "viewings";
-                layoutBuilder.columnCaption = "Views";
-                layoutBuilder.columnCaptionClass = "afwWidth100px afwTextAlignCenter";
-                layoutBuilder.columnCellClass = "afwTextAlignCenter";
-                layoutBuilder.columnSortable = true;
-                //
-                layoutBuilder.addColumn();
-                layoutBuilder.columnName = "active";
-                layoutBuilder.columnCaption = "Active";
-                layoutBuilder.columnCaptionClass = "afwWidth100px afwTextAlignCenter";
-                layoutBuilder.columnCellClass = "afwTextAlignCenter";
-                layoutBuilder.columnSortable = true;
+                layoutBuilder.addColumn(new ReportListColumnBaseClass {
+                    name = "",
+                    caption = "Row",
+                    captionClass = "afwWidth20px afwTextAlignCenter",
+                    cellClass = "afwTextAlignCenter",
+                    downloadable = false,
+                    sortable = false
+                });
+                layoutBuilder.addColumn(new ReportListColumnBaseClass {
+                    name = "id",
+                    caption = "ID",
+                    captionClass = "afwWidth20px afwTextAlignCenter",
+                    cellClass = "afwTextAlignCenter",
+                    downloadable = true,
+                    sortable = true
+                });
+                layoutBuilder.addColumn(new ReportListColumnBaseClass {
+                    name = "name",
+                    caption = "Name",
+                    captionClass = "afwTextAlignLeft",
+                    cellClass = "afwTextAlignLeft",
+                    downloadable = true,
+                    sortable = true
+                });
+                layoutBuilder.addColumn(new ReportListColumnBaseClass {
+                    name = "dateAdded",
+                    caption = "Date Added",
+                    captionClass = "afwWidth200px afwTextAlignCenter",
+                    cellClass = "afwTextAlignCenter",
+                    downloadable = true,
+                    sortable = true
+                });
+                layoutBuilder.addColumn(new ReportListColumnBaseClass {
+                    name = "viewings",
+                    caption = "Views",
+                    captionClass = "afwWidth100px afwTextAlignCenter",
+                    cellClass = "afwTextAlignCenter",
+                    downloadable = true,
+                    sortable = true
+                });
+                layoutBuilder.addColumn(new ReportListColumnBaseClass {
+                    name = "active",
+                    caption = "Active",
+                    captionClass = "afwWidth100px afwTextAlignCenter",
+                    cellClass = "afwTextAlignCenter",
+                    downloadable = true,
+                    sortable = true
+                });
                 //
                 // -- sql where clause (only posts with a valid blog)
                 string sqlWhere = $"(blogId={blogId}) and (blogId in (select id from ccBlogs))";
@@ -122,13 +132,20 @@ namespace Contensive.Blog {
                     }
                 }
                 //
+                // -- sort-field whitelist
+                string orderBy = !string.IsNullOrEmpty(layoutBuilder.sortField)
+                    ? (layoutBuilder.sortField switch {
+                        "id" => "id",
+                        "name" => "name",
+                        "dateAdded" => "dateAdded",
+                        "viewings" => "viewings",
+                        "active" => "active",
+                        _ => "dateAdded"
+                    }) + (layoutBuilder.sortDirection == "desc" ? " desc" : "")
+                    : "dateAdded desc";
+                //
                 // -- data query
                 string sql = $"select id, name, dateAdded, viewings, active from ccBlogCopy where {sqlWhere}";
-                string orderBy = "dateAdded desc";
-                if (!string.IsNullOrEmpty(layoutBuilder.sortField)) {
-                    orderBy = layoutBuilder.sortField;
-                    if (layoutBuilder.sortDirection == "desc") { orderBy += " desc"; }
-                }
                 sql += $" order by {orderBy}";
                 sql += $" OFFSET {(layoutBuilder.paginationPageNumber - 1) * layoutBuilder.paginationPageSize} ROWS FETCH NEXT {layoutBuilder.paginationPageSize} ROWS ONLY";
                 //
@@ -139,7 +156,7 @@ namespace Contensive.Blog {
                 using (DataTable dt = cp.Db.ExecuteQuery(sql)) {
                     foreach (DataRow dr in dt.Rows) {
                         int postId = cp.Utils.EncodeInteger(dr["id"]);
-                        string postName = cp.Utils.EncodeText(dr["name"]);
+                        string postName = cp.Utils.EncodeTextUnsafe(dr["name"]);
                         if (string.IsNullOrWhiteSpace(postName)) { postName = "(no name)"; }
                         DateTime dateAdded = cp.Utils.EncodeDate(dr["dateAdded"]);
                         int viewings = cp.Utils.EncodeInteger(dr["viewings"]);
@@ -147,9 +164,10 @@ namespace Contensive.Blog {
                         string postLink = $"{postDetailBaseUrl}&{constants.rnBlogPostId}={postId}";
                         //
                         layoutBuilder.addRow();
+                        layoutBuilder.addRowEllipseMenuItem("Edit Post", postLink);
                         layoutBuilder.setCell((rowPtr + 1).ToString());
-                        layoutBuilder.setCell($"<a href=\"{postLink}\">{postId}</a>", postId);
-                        layoutBuilder.setCell($"<a href=\"{postLink}\">{postName}</a>", postName);
+                        layoutBuilder.setCellHtml($"<a href=\"{postLink}\">{postId}</a>", postId.ToString());
+                        layoutBuilder.setCellHtml($"<a href=\"{postLink}\">{cp.Utils.EncodeHTML(postName)}</a>", postName);
                         layoutBuilder.setCell(dateAdded == DateTime.MinValue ? "" : dateAdded.ToShortDateString());
                         layoutBuilder.setCell(viewings.ToString());
                         layoutBuilder.setCell(isActive ? "Yes" : "No");
@@ -160,7 +178,7 @@ namespace Contensive.Blog {
                 //
                 // -- layout settings
                 layoutBuilder.title = "Posts";
-                layoutBuilder.description = "Blog posts for this blog. blogpostlist-0104";
+                layoutBuilder.description = "Blog posts for this blog.";
                 layoutBuilder.includeForm = true;
                 layoutBuilder.includeBodyColor = true;
                 layoutBuilder.includeBodyPadding = true;

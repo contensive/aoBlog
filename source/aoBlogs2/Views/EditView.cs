@@ -248,9 +248,9 @@ namespace Contensive.Blog.Views {
                             var loopTo = UploadCount;
                             for (UploadPointer = 1; UploadPointer <= loopTo; UploadPointer++) {
                                 int ImageID = cp.Doc.GetInteger(constants.rnBlogImageID + "." + UploadPointer);
-                                string imageFilename = cp.Doc.GetText(constants.rnBlogUploadPrefix + "." + UploadPointer);
+                                string imageFilename = cp.Doc.GetTextUnsafe(constants.rnBlogUploadPrefix + "." + UploadPointer);
                                 int imageOrder = cp.Doc.GetInteger(constants.rnBlogImageOrder + "." + UploadPointer);
-                                string imageName = cp.Doc.GetText(constants.rnBlogImageName + "." + UploadPointer);
+                                string imageName = cp.Doc.GetTextUnsafe(constants.rnBlogImageName + "." + UploadPointer);
                                 // Dim imageDescription As String = cp.Doc.GetText(rnBlogImageDescription & "." & UploadPointer)
                                 int BlogImageID = 0;
                                 if (ImageID != 0) {

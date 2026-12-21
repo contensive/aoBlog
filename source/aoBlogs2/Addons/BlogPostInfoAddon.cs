@@ -28,7 +28,7 @@ namespace Contensive.Blog {
         //
         internal static void processForm(CPBaseClass cp) {
             try {
-                string button = cp.Doc.GetText(constants.rnButton);
+                string button = cp.Doc.GetTextUnsafe(constants.rnButton);
                 if (string.IsNullOrEmpty(button)) { return; }
                 int postId = cp.Doc.GetInteger("id");
                 if (postId == 0) { postId = cp.Doc.GetInteger(constants.rnBlogPostId); }
@@ -120,13 +120,13 @@ namespace Contensive.Blog {
                     using (DataTable dtPost = cp.Db.ExecuteQuery($"select name,active,dateAdded,datePublished,viewings,allowComments,tagList,blogId from ccBlogCopy where id={postId}")) {
                         if (dtPost?.Rows != null && dtPost.Rows.Count > 0) {
                             isNew = false;
-                            postName = cp.Utils.EncodeText(dtPost.Rows[0]["name"]);
+                            postName = cp.Utils.EncodeTextUnsafe(dtPost.Rows[0]["name"]);
                             postActive = cp.Utils.EncodeBoolean(dtPost.Rows[0]["active"]);
                             postDateAdded = cp.Utils.EncodeDate(dtPost.Rows[0]["dateAdded"]);
                             postDatePublished = cp.Utils.EncodeDate(dtPost.Rows[0]["datePublished"]);
                             postViewings = cp.Utils.EncodeInteger(dtPost.Rows[0]["viewings"]);
                             postAllowComments = cp.Utils.EncodeBoolean(dtPost.Rows[0]["allowComments"]);
-                            postTagList = cp.Utils.EncodeText(dtPost.Rows[0]["tagList"]);
+                            postTagList = cp.Utils.EncodeTextUnsafe(dtPost.Rows[0]["tagList"]);
                             if (blogId == 0) { blogId = cp.Utils.EncodeInteger(dtPost.Rows[0]["blogId"]); }
                         }
                     }
@@ -139,7 +139,7 @@ namespace Contensive.Blog {
                         cp.Log.Warn($"BlogPostInfoAddon, blog not found, blogId [{blogId}], redirecting to BlogList");
                         return cp.AdminUI.RedirectToPortalFeature(constants.guidPortalShare, constants.guidPortalFeatureBlogList);
                     }
-                    blogName = cp.Utils.EncodeText(dtBlog.Rows[0]["name"]);
+                    blogName = cp.Utils.EncodeTextUnsafe(dtBlog.Rows[0]["name"]);
                 }
                 //
                 layoutBuilder.title = isNew ? "Add Post" : "Post Info";

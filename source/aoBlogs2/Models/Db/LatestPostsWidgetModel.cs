@@ -1,5 +1,4 @@
 ﻿using Contensive.BaseClasses;
-using Contensive.DesignBlockBase.Models.Db;
 using Contensive.Models.Db;
 using System;
 
@@ -24,7 +23,7 @@ namespace Contensive.Blog.Models.Db {
                 return result;
             }
             catch (Exception ex) {
-                cp.Site.ErrorReport("Error in DbLatestNewsWidgetsModel createOrAddSettings: " + ex);
+                cp.Site.ErrorReport(ex, "LatestPostsWidgetModel.createOrAddSettings");
                 return new LatestPostsWidgetModel();
             }
         }

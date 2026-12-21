@@ -34,7 +34,7 @@ namespace Contensive.Blog {
         //
         internal static void processForm(CPBaseClass cp) {
             try {
-                string button = cp.Doc.GetText(constants.rnButton);
+                string button = cp.Doc.GetTextUnsafe(constants.rnButton);
                 if (string.IsNullOrEmpty(button)) { return; }
                 int imageId = cp.Doc.GetInteger("id");
                 if (imageId == 0) { imageId = cp.Doc.GetInteger(constants.rnBlogImageId); }
@@ -56,10 +56,10 @@ namespace Contensive.Blog {
                         // -- save primary image fields on the post record
                         var post = DbBaseModel.create<BlogEntryModel>(cp, postId);
                         if (post != null) {
-                            post.primaryImageDescription = cp.Doc.GetText(rnImageName);
+                            post.primaryImageDescription = cp.Doc.GetTextUnsafe(rnImageName);
                             //
                             // -- handle file upload
-                            string uploadedFilename = cp.Doc.GetText(rnImageUpload);
+                            string uploadedFilename = cp.Doc.GetTextUnsafe(rnImageUpload);
                             if (!string.IsNullOrEmpty(uploadedFilename)) {
                                 string virtualFilePath = $"ccBlogCopy/primaryimage/{post.id.ToString().PadLeft(12, '0')}/";
                                 cp.Html.ProcessInputFile(rnImageUpload, virtualFilePath);
@@ -80,12 +80,12 @@ namespace Contensive.Blog {
                         var image = DbBaseModel.addDefault<BlogImageModel>(cp);
                         if (image != null) {
                             image.blogEntryId = postId;
-                            image.name = cp.Doc.GetText(rnImageName);
-                            image.description = cp.Doc.GetText(rnImageDescription);
+                            image.name = cp.Doc.GetTextUnsafe(rnImageName);
+                            image.description = cp.Doc.GetTextUnsafe(rnImageDescription);
                             image.save(cp);
                             //
                             // -- handle file upload
-                            string uploadedFilename = cp.Doc.GetText(rnImageUpload);
+                            string uploadedFilename = cp.Doc.GetTextUnsafe(rnImageUpload);
                             if (!string.IsNullOrEmpty(uploadedFilename)) {
                                 string virtualFilePath = image.getUploadPath("filename");
                                 cp.Html.ProcessInputFile(rnImageUpload, virtualFilePath);
@@ -101,11 +101,11 @@ namespace Contensive.Blog {
                         // -- save existing secondary image (BlogImages record)
                         var image = DbBaseModel.create<BlogImageModel>(cp, imageId);
                         if (image != null) {
-                            image.name = cp.Doc.GetText(rnImageName);
-                            image.description = cp.Doc.GetText(rnImageDescription);
+                            image.name = cp.Doc.GetTextUnsafe(rnImageName);
+                            image.description = cp.Doc.GetTextUnsafe(rnImageDescription);
                             //
                             // -- handle file upload
-                            string uploadedFilename = cp.Doc.GetText(rnImageUpload);
+                            string uploadedFilename = cp.Doc.GetTextUnsafe(rnImageUpload);
                             if (!string.IsNullOrEmpty(uploadedFilename)) {
                                 string virtualFilePath = image.getUploadPath("filename");
                                 cp.Html.ProcessInputFile(rnImageUpload, virtualFilePath);
@@ -161,9 +161,9 @@ namespace Contensive.Blog {
                         cp.Log.Warn($"BlogPostImageDetailsAddon, post not found, blogId [{blogId}], postId [{postId}], redirecting to BlogPostList");
                         return cp.AdminUI.RedirectToPortalFeature(constants.guidPortalShare, constants.guidPortalFeatureBlogPostList);
                     }
-                    postName = cp.Utils.EncodeText(dtPost.Rows[0]["name"]);
-                    postPrimaryImage = cp.Utils.EncodeText(dtPost.Rows[0]["primaryImage"]);
-                    postPrimaryImageDescription = cp.Utils.EncodeText(dtPost.Rows[0]["primaryImageDescription"]);
+                    postName = cp.Utils.EncodeTextUnsafe(dtPost.Rows[0]["name"]);
+                    postPrimaryImage = cp.Utils.EncodeTextUnsafe(dtPost.Rows[0]["primaryImage"]);
+                    postPrimaryImageDescription = cp.Utils.EncodeTextUnsafe(dtPost.Rows[0]["primaryImageDescription"]);
                     if (blogId == 0) { blogId = cp.Utils.EncodeInteger(dtPost.Rows[0]["blogId"]); }
                 }
                 //
@@ -174,7 +174,7 @@ namespace Contensive.Blog {
                         cp.Log.Warn($"BlogPostImageDetailsAddon, blog not found, blogId [{blogId}], redirecting to BlogList");
                         return cp.AdminUI.RedirectToPortalFeature(constants.guidPortalShare, constants.guidPortalFeatureBlogList);
                     }
-                    blogName = cp.Utils.EncodeText(dtBlog.Rows[0]["name"]);
+                    blogName = cp.Utils.EncodeTextUnsafe(dtBlog.Rows[0]["name"]);
                 }
                 //
                 // -- load image data depending on primary vs secondary vs new

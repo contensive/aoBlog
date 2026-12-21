@@ -172,7 +172,7 @@ namespace Contensive.Blog.Views {
                 }
                 var author = DbBaseModel.create<Models.PersonModel>(cp, blogPost.authorMemberId);
                 if (author is not null) {
-                    rowCopy += "By " + author.name;
+                    rowCopy += "By " + cp.Utils.EncodeHTML(author.name);
                     if (datePublished.HasValue && datePublished.Value != DateTime.MinValue) {
                         rowCopy += $" | {cp.Utils.EncodeDate(datePublished):MMMM dd, yyyy}";
                     }

@@ -28,7 +28,7 @@ namespace Contensive.Blog {
         //
         internal static void processForm(CPBaseClass cp) {
             try {
-                string button = cp.Doc.GetText(constants.rnButton);
+                string button = cp.Doc.GetTextUnsafe(constants.rnButton);
                 if (string.IsNullOrEmpty(button)) { return; }
                 int postId = cp.Doc.GetInteger("id");
                 if (postId == 0) { postId = cp.Doc.GetInteger(constants.rnBlogPostId); }
@@ -43,9 +43,9 @@ namespace Contensive.Blog {
                     // -- save
                     var post = DbBaseModel.create<BlogEntryModel>(cp, postId);
                     if (post != null) {
-                        post.metaTitle = cp.Doc.GetText("rnPostMetaTitle");
-                        post.metaDescription = cp.Doc.GetText("rnPostMetaDescription");
-                        post.metaKeywordList = cp.Doc.GetText("rnPostMetaKeywordList");
+                        post.metaTitle = cp.Doc.GetTextUnsafe("rnPostMetaTitle");
+                        post.metaDescription = cp.Doc.GetTextUnsafe("rnPostMetaDescription");
+                        post.metaKeywordList = cp.Doc.GetTextUnsafe("rnPostMetaKeywordList");
                         post.save(cp);
                     }
                 }
@@ -80,10 +80,10 @@ namespace Contensive.Blog {
                         cp.Log.Warn($"BlogPostSeoAddon, post not found, blogId [{blogId}], postId [{postId}], redirecting to BlogPostList");
                         return cp.AdminUI.RedirectToPortalFeature(constants.guidPortalShare, constants.guidPortalFeatureBlogPostList);
                     }
-                    postName = cp.Utils.EncodeText(dtPost.Rows[0]["name"]);
-                    postMetaTitle = cp.Utils.EncodeText(dtPost.Rows[0]["metaTitle"]);
-                    postMetaDescription = cp.Utils.EncodeText(dtPost.Rows[0]["metaDescription"]);
-                    postMetaKeywordList = cp.Utils.EncodeText(dtPost.Rows[0]["metaKeywordList"]);
+                    postName = cp.Utils.EncodeTextUnsafe(dtPost.Rows[0]["name"]);
+                    postMetaTitle = cp.Utils.EncodeTextUnsafe(dtPost.Rows[0]["metaTitle"]);
+                    postMetaDescription = cp.Utils.EncodeTextUnsafe(dtPost.Rows[0]["metaDescription"]);
+                    postMetaKeywordList = cp.Utils.EncodeTextUnsafe(dtPost.Rows[0]["metaKeywordList"]);
                     if (blogId == 0) { blogId = cp.Utils.EncodeInteger(dtPost.Rows[0]["blogId"]); }
                 }
                 //
@@ -94,7 +94,7 @@ namespace Contensive.Blog {
                         cp.Log.Warn($"BlogPostSeoAddon, blog not found, blogId [{blogId}], redirecting to BlogList");
                         return cp.AdminUI.RedirectToPortalFeature(constants.guidPortalShare, constants.guidPortalFeatureBlogList);
                     }
-                    blogName = cp.Utils.EncodeText(dtBlog.Rows[0]["name"]);
+                    blogName = cp.Utils.EncodeTextUnsafe(dtBlog.Rows[0]["name"]);
                 }
                 //
                 var layoutBuilder = cp.AdminUI.CreateLayoutBuilderNameValue();

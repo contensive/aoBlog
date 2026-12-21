@@ -34,14 +34,14 @@ namespace Contensive.Addons.Blog {
         //
         public override object Execute(CPBaseClass cp) {
             try {
-                string toolName = cp.Doc.GetText("mcpToolName");
+                string toolName = cp.Doc.GetTextUnsafe("mcpToolName");
                 if (string.IsNullOrEmpty(toolName)) {
                     return McpResponseHelper.Error(cp, "This addon is intended for MCP tool calls only.");
                 }
                 if (!cp.User.IsAdmin) {
                     return McpResponseHelper.Error(cp, "Blog MCP tools require admin access.");
                 }
-                string argsJson = cp.Doc.GetText("mcpArguments");
+                string argsJson = cp.Doc.GetTextUnsafe("mcpArguments");
                 var args = string.IsNullOrEmpty(argsJson)
                     ? new Dictionary<string, object>()
                     : cp.JSON.Deserialize<Dictionary<string, object>>(argsJson)

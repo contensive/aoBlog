@@ -45,8 +45,8 @@ namespace Contensive.Blog.Models.View {
                 cp.Doc.AddRefreshQueryString(constants.RequestNameBlogEntryID, "");
                 //
                 // -- search results
-                string queryTag = cp.Doc.GetText(constants.rnQueryTag);
-                string button = cp.Doc.GetText("button");
+                string queryTag = cp.Doc.GetTextSafe(constants.rnQueryTag);
+                string button = cp.Doc.GetTextUnsafe("button");
                 if ((button ?? "") == constants.FormButtonSearch || !string.IsNullOrEmpty(queryTag)) {
                     result.hasSearchResults = true;
                     string pageTitle = "";
@@ -107,7 +107,7 @@ namespace Contensive.Blog.Models.View {
                 }
                 //
                 // -- search form data
-                result.keywordListValue = cp.Doc.GetText(constants.RequestNameKeywordList);
+                result.keywordListValue = cp.Doc.GetTextSafe(constants.RequestNameKeywordList);
                 //
                 // -- hidden fields data
                 result.sourceFormIdValue = constants.FormBlogSearch.ToString();

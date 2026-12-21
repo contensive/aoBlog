@@ -13,7 +13,7 @@ namespace Contensive.Blog {
         public override object Execute(CPBaseClass cp) {
             string returnHtml;
             try {
-                string email = cp.Doc.GetText("email");
+                string email = cp.Doc.GetTextUnsafe("email");
                 int blogId = cp.Doc.GetInteger("blogId");
                 int groupId = 0;
                 int userId = 0;

@@ -59,7 +59,7 @@ namespace Contensive.Blog.Models.View {
                 result.showCommentForm = true;
                 //
                 // -- check if a comment was just successfully posted
-                string buttonValue = cp.Doc.GetText("button");
+                string buttonValue = cp.Doc.GetTextUnsafe("button");
                 if (buttonValue == constants.FormButtonPostComment && !retryCommentPost && cp.UserError.OK()) {
                     result.commentAccepted = true;
                     return result;
@@ -105,8 +105,8 @@ namespace Contensive.Blog.Models.View {
                     //
                     // -- authenticated or anonymous allowed, show comment form
                     result.showPostForm = true;
-                    result.titleInputValue = cp.Doc.GetText(constants.RequestNameCommentTitle);
-                    result.commentTextAreaValue = cp.Doc.GetText(constants.RequestNameCommentCopy);
+                    result.titleInputValue = cp.Doc.GetTextSafe(constants.RequestNameCommentTitle);
+                    result.commentTextAreaValue = cp.Doc.GetTextSafe(constants.RequestNameCommentCopy);
                     //
                     if (app.blog.recaptcha) {
                         result.hasRecaptcha = true;

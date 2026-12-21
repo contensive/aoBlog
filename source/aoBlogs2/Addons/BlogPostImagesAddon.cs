@@ -1,5 +1,6 @@
 
 using Contensive.BaseClasses;
+using Contensive.BaseClasses.LayoutBuilder;
 using Contensive.Blog.Models;
 using Contensive.Models.Db;
 using System;
@@ -31,7 +32,7 @@ namespace Contensive.Blog {
         //
         internal static void processForm(CPBaseClass cp) {
             try {
-                string button = cp.Doc.GetText(constants.rnButton);
+                string button = cp.Doc.GetTextUnsafe(constants.rnButton);
                 if (string.IsNullOrEmpty(button)) { return; }
                 int postId = cp.Doc.GetInteger("id");
                 if (postId == 0) { postId = cp.Doc.GetInteger(constants.rnBlogPostId); }
@@ -78,9 +79,9 @@ namespace Contensive.Blog {
                         cp.Log.Warn($"BlogPostImagesAddon, post not found, blogId [{blogId}], postId [{postId}], redirecting to BlogPostList");
                         return cp.AdminUI.RedirectToPortalFeature(constants.guidPortalShare, constants.guidPortalFeatureBlogPostList);
                     }
-                    postName = cp.Utils.EncodeText(dtPost.Rows[0]["name"]);
-                    postPrimaryImage = cp.Utils.EncodeText(dtPost.Rows[0]["primaryImage"]);
-                    postPrimaryImageDescription = cp.Utils.EncodeText(dtPost.Rows[0]["primaryImageDescription"]);
+                    postName = cp.Utils.EncodeTextUnsafe(dtPost.Rows[0]["name"]);
+                    postPrimaryImage = cp.Utils.EncodeTextUnsafe(dtPost.Rows[0]["primaryImage"]);
+                    postPrimaryImageDescription = cp.Utils.EncodeTextUnsafe(dtPost.Rows[0]["primaryImageDescription"]);
                     if (blogId == 0) { blogId = cp.Utils.EncodeInteger(dtPost.Rows[0]["blogId"]); }
                 }
                 //
@@ -91,51 +92,60 @@ namespace Contensive.Blog {
                         cp.Log.Warn($"BlogPostImagesAddon, blog not found, blogId [{blogId}], redirecting to BlogList");
                         return cp.AdminUI.RedirectToPortalFeature(constants.guidPortalShare, constants.guidPortalFeatureBlogList);
                     }
-                    blogName = cp.Utils.EncodeText(dtBlog.Rows[0]["name"]);
+                    blogName = cp.Utils.EncodeTextUnsafe(dtBlog.Rows[0]["name"]);
                 }
                 //
                 var layoutBuilder = cp.AdminUI.CreateLayoutBuilderList(constants.guidAddonBlogPostImages);
                 //
                 // -- columns
-                layoutBuilder.columnCaption = "Row";
-                layoutBuilder.columnCaptionClass = "afwWidth20px afwTextAlignCenter";
-                layoutBuilder.columnCellClass = "afwTextAlignCenter";
-                layoutBuilder.columnDownloadable = false;
-                //
-                layoutBuilder.addColumn();
-                layoutBuilder.columnName = "image";
-                layoutBuilder.columnCaption = "Image";
-                layoutBuilder.columnCaptionClass = "afwWidth100px afwTextAlignCenter";
-                layoutBuilder.columnCellClass = "afwTextAlignCenter";
-                layoutBuilder.columnSortable = false;
-                //
-                layoutBuilder.addColumn();
-                layoutBuilder.columnName = "name";
-                layoutBuilder.columnCaption = "Name";
-                layoutBuilder.columnCaptionClass = "afwTextAlignLeft";
-                layoutBuilder.columnCellClass = "afwTextAlignLeft";
-                layoutBuilder.columnSortable = false;
-                //
-                layoutBuilder.addColumn();
-                layoutBuilder.columnName = "filename";
-                layoutBuilder.columnCaption = "Filename";
-                layoutBuilder.columnCaptionClass = "afwTextAlignLeft";
-                layoutBuilder.columnCellClass = "afwTextAlignLeft";
-                layoutBuilder.columnSortable = false;
-                //
-                layoutBuilder.addColumn();
-                layoutBuilder.columnName = "alt";
-                layoutBuilder.columnCaption = "Alt";
-                layoutBuilder.columnCaptionClass = "afwTextAlignLeft";
-                layoutBuilder.columnCellClass = "afwTextAlignLeft";
-                layoutBuilder.columnSortable = false;
-                //
-                layoutBuilder.addColumn();
-                layoutBuilder.columnName = "title";
-                layoutBuilder.columnCaption = "Title";
-                layoutBuilder.columnCaptionClass = "afwTextAlignLeft";
-                layoutBuilder.columnCellClass = "afwTextAlignLeft";
-                layoutBuilder.columnSortable = false;
+                layoutBuilder.addColumn(new ReportListColumnBaseClass {
+                    name = "",
+                    caption = "Row",
+                    captionClass = "afwWidth20px afwTextAlignCenter",
+                    cellClass = "afwTextAlignCenter",
+                    downloadable = false,
+                    sortable = false
+                });
+                layoutBuilder.addColumn(new ReportListColumnBaseClass {
+                    name = "image",
+                    caption = "Image",
+                    captionClass = "afwWidth100px afwTextAlignCenter",
+                    cellClass = "afwTextAlignCenter",
+                    downloadable = false,
+                    sortable = false
+                });
+                layoutBuilder.addColumn(new ReportListColumnBaseClass {
+                    name = "name",
+                    caption = "Name",
+                    captionClass = "afwTextAlignLeft",
+                    cellClass = "afwTextAlignLeft",
+                    downloadable = true,
+                    sortable = false
+                });
+                layoutBuilder.addColumn(new ReportListColumnBaseClass {
+                    name = "filename",
+                    caption = "Filename",
+                    captionClass = "afwTextAlignLeft",
+                    cellClass = "afwTextAlignLeft",
+                    downloadable = true,
+                    sortable = false
+                });
+                layoutBuilder.addColumn(new ReportListColumnBaseClass {
+                    name = "alt",
+                    caption = "Alt",
+                    captionClass = "afwTextAlignLeft",
+                    cellClass = "afwTextAlignLeft",
+                    downloadable = true,
+                    sortable = false
+                });
+                layoutBuilder.addColumn(new ReportListColumnBaseClass {
+                    name = "title",
+                    caption = "Title",
+                    captionClass = "afwTextAlignLeft",
+                    cellClass = "afwTextAlignLeft",
+                    downloadable = true,
+                    sortable = false
+                });
                 //
                 // -- base url for image detail links
                 string imageDetailBaseUrl = cp.AdminUI.GetPortalFeatureLink(constants.guidPortalShare, constants.guidPortalFeatureBlogPostImageDetails);
@@ -156,9 +166,10 @@ namespace Contensive.Blog {
                     string displayFilename = lastSlash >= 0 ? filename.Substring(lastSlash + 1) : filename;
                     //
                     layoutBuilder.addRow();
+                    layoutBuilder.addRowEllipseMenuItem("Edit Image", imageLink);
                     layoutBuilder.setCell((rowPtr + 1).ToString());
-                    layoutBuilder.setCell(thumbnailHtml);
-                    layoutBuilder.setCell($"<a href=\"{imageLink}\">(Primary Image)</a>");
+                    layoutBuilder.setCellHtml(thumbnailHtml);
+                    layoutBuilder.setCellHtml($"<a href=\"{imageLink}\">(Primary Image)</a>", "(Primary Image)");
                     layoutBuilder.setCell(displayFilename);
                     layoutBuilder.setCell(postPrimaryImageDescription);
                     layoutBuilder.setCell(postPrimaryImageDescription);
@@ -178,9 +189,9 @@ namespace Contensive.Blog {
                 using (DataTable dt = cp.Db.ExecuteQuery(sql)) {
                     foreach (DataRow dr in dt.Rows) {
                         int imageId = cp.Utils.EncodeInteger(dr["id"]);
-                        string imageName = cp.Utils.EncodeText(dr["name"]);
-                        string imageFilename = cp.Utils.EncodeText(dr["filename"]);
-                        string imageDescription = cp.Utils.EncodeText(dr["description"]);
+                        string imageName = cp.Utils.EncodeTextUnsafe(dr["name"]);
+                        string imageFilename = cp.Utils.EncodeTextUnsafe(dr["filename"]);
+                        string imageDescription = cp.Utils.EncodeTextUnsafe(dr["description"]);
                         string imageLink = $"{imageDetailBaseUrl}&{constants.rnBlogImageId}={imageId}";
                         //
                         // -- thumbnail
@@ -194,9 +205,10 @@ namespace Contensive.Blog {
                         string displayFilename = lastSlash >= 0 ? imageFilename.Substring(lastSlash + 1) : imageFilename;
                         //
                         layoutBuilder.addRow();
+                        layoutBuilder.addRowEllipseMenuItem("Edit Image", imageLink);
                         layoutBuilder.setCell((rowPtr + 1).ToString());
-                        layoutBuilder.setCell(thumbnailHtml);
-                        layoutBuilder.setCell($"<a href=\"{imageLink}\">{(string.IsNullOrEmpty(imageName) ? "(no name)" : imageName)}</a>", imageName);
+                        layoutBuilder.setCellHtml(thumbnailHtml);
+                        layoutBuilder.setCellHtml($"<a href=\"{imageLink}\">{cp.Utils.EncodeHTML(string.IsNullOrEmpty(imageName) ? "(no name)" : imageName)}</a>", imageName);
                         layoutBuilder.setCell(displayFilename);
                         layoutBuilder.setCell(imageName);
                         layoutBuilder.setCell(imageDescription);

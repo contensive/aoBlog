@@ -50,7 +50,7 @@ namespace Contensive.Blog.Models {
                 }
                 return result;
             } catch (Exception ex) {
-                cp.Site.ErrorReport("Error in LatestNewsWidgetViewModel create hint = : " + hint + " " + ex);
+                cp.Site.ErrorReport(ex, $"LatestPostWidgetViewModel.create, hint={hint}");
                 return new LatestPostWidgetViewModel();
             }
         }

@@ -27,7 +27,11 @@
       "Bash(gh api:*)",
       "Bash(npm run build:*)",
       "Bash(git -C:*)",
-      "Bash(gh search code:*)"
+      "Bash(gh search code:*)",
+      "Bash(dotnet package search:*)",
+      "Bash(dotnet nuget list source:*)",
+      "Bash(dotnet ildasm:*)",
+      "Bash(dotnet script --no-restore -c \"var asm = System.Reflection.Assembly.LoadFrom\\(System.IO.Path.GetFullPath\\(\"\"C:/Users/jay/.nuget/packages/contensive.dbmodels/26.12.9.38135/lib/netstandard2.0/DbModels.dll\"\"\\)\\); foreach\\(var t in asm.GetTypes\\(\\)\\) if\\(t.Name.Contains\\(\"\"Settings\"\"\\) || t.Name.Contains\\(\"\"FieldType\"\"\\)\\) Console.WriteLine\\(t.FullName\\);\")"
     ]
   }
 }

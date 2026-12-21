@@ -29,7 +29,7 @@ namespace Contensive.Blog {
             try {
                 //
                 // -- check for delete dialog action first (dialog submits without a button value)
-                string deleteAction = cp.Doc.GetText(constants.rnDeleteAction);
+                string deleteAction = cp.Doc.GetTextUnsafe(constants.rnDeleteAction);
                 if (!string.IsNullOrEmpty(deleteAction) && deleteAction == "confirm") {
                     int blogId = cp.Doc.GetInteger(constants.rnBlogId);
                     if (blogId == 0) { blogId = cp.Doc.GetInteger("id"); }
@@ -48,7 +48,7 @@ namespace Contensive.Blog {
                 }
                 //
                 if (!cp.Doc.IsProperty(constants.rnButton)) { return; }
-                string button = cp.Doc.GetText(constants.rnButton);
+                string button = cp.Doc.GetTextUnsafe(constants.rnButton);
                 //
                 if ((button ?? "") == constants.buttonDelete) {
                     //
@@ -74,7 +74,7 @@ namespace Contensive.Blog {
                             cs.SetFormInput("allowSearch", "rnBlogAllowSearch");
                             cs.SetFormInput("allowAnonymous", "rnBlogAllowAnonymous");
                             cs.SetFormInput("allowArticleCTA", "rnBlogAllowArticleCTA");
-                            string snoozeInput = cp.Doc.GetText("rnBlogAlarmSnoozeDate");
+                            string snoozeInput = cp.Doc.GetTextUnsafe("rnBlogAlarmSnoozeDate");
                             if (string.IsNullOrWhiteSpace(snoozeInput)) {
                                 cs.SetField("blogUpdateAlarmSnoozeDate", "");
                             } else {
@@ -210,7 +210,7 @@ namespace Contensive.Blog {
                 layoutBuilder.addFormHidden(constants.rnBlogId, blogId);
                 //
                 // -- check if Delete button was just clicked (show confirmation dialog)
-                string button = cp.Doc.GetText(constants.rnButton);
+                string button = cp.Doc.GetTextUnsafe(constants.rnButton);
                 if ((button ?? "") == constants.buttonDelete) {
                     string dialogHtml = buildDeleteConfirmDialog(cp, blogName);
                     layoutBuilder.htmlAfterBody += dialogHtml;

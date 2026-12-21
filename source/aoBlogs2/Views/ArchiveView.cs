@@ -23,7 +23,7 @@ namespace Contensive.Blog.Views {
                 var blogEntry = app.blogPost;
                 string contentControlId = cp.Content.GetID(constants.cnBlogEntries).ToString();
                 // 
-                result = "\r\n" + cp.Content.GetCopy("Blogs Archives Header for " + blog.name, "<h1>" + blog.name + " Archives</h1>");
+                result = "\r\n" + cp.Content.GetCopy($"Blogs Archives Header for {blog.name}", $"<h1>{cp.Utils.EncodeHTML(blog.name)} Archives</h1>");
                 // 
                 var archiveDateList = BlogEntryModel.createArchiveListFromBlogCopy(cp, blog.id);
                 if (archiveDateList.Count == 0) {

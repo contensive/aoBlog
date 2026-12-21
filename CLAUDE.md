@@ -33,6 +33,15 @@ python3 -c "import uuid; print(f'{{{uuid.uuid4()}}}'.upper())"
 
 Never use patterned or sequential GUIDs like `{A1B2C3D4-...}` — they risk collisions.
 
+## CPBaseClass API Reference
+
+The full CPBaseClass API (every method, property, and overload) is published as DocFX-generated reference documentation:
+- [CPBaseClass API](https://contensive.github.io/Contensive5/api/Contensive.BaseClasses.CPBaseClass.html)
+- [All Base Classes](https://contensive.github.io/Contensive5/api/Contensive.BaseClasses.html)
+- [Base Models](https://contensive.github.io/Contensive5/api/Contensive.BaseModels.html)
+
+When you need to understand what methods are available on `cp.Db`, `cp.Content`, `cp.Email`, `cp.SMS`, `cp.AdminUI`, or any other CP subsystem, fetch the relevant API page above rather than guessing from patterns alone.
+
 ## Code Style
 
 - Prefer string interpolation over concatenation
